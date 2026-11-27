@@ -1,22 +1,20 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
-
     <div class="container">
 
-        <a class="navbar-brand" href="/">
-            Моє портфоліо
+        <a class="navbar-brand fw-bold"
+           href="{{ url_for('posts.list_posts') }}">
+            ConnectHub
         </a>
 
         <button class="navbar-toggler"
                 type="button"
                 data-bs-toggle="collapse"
                 data-bs-target="#mainMenu">
-
             <span class="navbar-toggler-icon"></span>
-
         </button>
 
-        <div class="collapse navbar-collapse" id="mainMenu">
-
+        <div class="collapse navbar-collapse"
+             id="mainMenu">
             <ul class="navbar-nav ms-auto">
 
                 <li class="nav-item">
@@ -44,61 +42,85 @@
                 </li>
 
                 <li class="nav-item">
-                    <a class="nav-link" href="/post">
-                        Пости
+                    <a class="nav-link"
+                       href="{{ url_for('posts.list_posts') }}">
+                        Публікації
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link"
+                       href="{{ url_for('posts.search') }}">
+                        Пошук
                     </a>
                 </li>
 
                 {% if current_user.is_authenticated %}
-
                     <li class="nav-item">
-                        <a class="nav-link" href="/users">
-                            Користувачі
+                        <a class="nav-link"
+                           href="{{ url_for('posts.feed') }}">
+                            Моя стрічка
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="/account">
+                        <a class="nav-link"
+                           href="{{ url_for(
+                               'posts.search',
+                               type='users'
+                           ) }}">
+                            Люди
+                        </a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link"
+                           href="{{ url_for(
+                               'posts.user_profile',
+                               user_id=current_user.id
+                           ) }}">
                             Профіль
                         </a>
                     </li>
 
-                    <li class="nav-item">
+                    {% if current_user.is_admin %}
 
+                        <li class="nav-item">
+                            <a class="nav-link text-warning"
+                               href="{{ url_for('posts.admin_panel') }}">
+                                Адмін
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    <li class="nav-item">
                         <form method="POST"
                               action="{{ url_for('users.logout') }}">
-
                             {{ action_form.hidden_tag() }}
-
                             <button type="submit"
                                     class="nav-link btn btn-link">
                                 Вихід
                             </button>
-
                         </form>
-
                     </li>
-
                 {% else %}
 
                     <li class="nav-item">
-                        <a class="nav-link" href="/register">
+                        <a class="nav-link"
+                           href="{{ url_for('users.register') }}">
                             Реєстрація
                         </a>
                     </li>
 
                     <li class="nav-item">
-                        <a class="nav-link" href="/login">
+
+                        <a class="nav-link"
+                           href="{{ url_for('users.login') }}">
                             Вхід
                         </a>
                     </li>
-
                 {% endif %}
-
             </ul>
-
         </div>
-
     </div>
-
 </nav>

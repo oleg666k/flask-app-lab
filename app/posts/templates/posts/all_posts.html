@@ -1,83 +1,69 @@
 {% extends "base.html" %}
 
-{% block title %}Усі пости{% endblock %}
+{% from "posts/_components.html"
+    import post_card, pager with context %}
+
+{% block title %}{{ heading }}{% endblock %}
 
 {% block css %}
-
-<link
-    rel="stylesheet"
-    href="{{ url_for('posts.static', filename='css/posts.css') }}"
->
+<link rel="stylesheet"
+      href="{{ url_for(
+          'posts.static',
+          filename='css/posts.css'
+      ) }}">
 
 {% endblock %}
 
-
 {% block content %}
+<div class="social-container">
 
-<div class="posts-header">
+    <div class="social-banner mb-4">
+        <h1>ConnectHub</h1>
+        <p class="mb-3">
+            Спілкуйся, ділися ідеями та знаходь друзів.
+        </p>
 
-    <h1>Усі пости</h1>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('posts.create_post') }}"
+               class="btn btn-light">
+                + Створити публікацію
+            </a>
+        {% else %}
+            <a href="{{ url_for('users.login') }}"
+               class="btn btn-light">
+                Увійти
+            </a>
+        {% endif %}
+    </div>
 
-    <a href="/post/create" class="btn btn-success">
-        Add Post
-    </a>
+    <div class="d-flex gap-2 flex-wrap mb-4">
+        <a href="{{ url_for('posts.list_posts') }}"
+           class="btn btn-outline-primary">
+            Усі пости
+        </a>
 
-</div>
+        {% if current_user.is_authenticated %}
+            <a href="{{ url_for('posts.feed') }}"
+               class="btn btn-outline-primary">
+                Моя стрічка
+            </a>
+        {% endif %}
 
-
-<div class="posts-grid">
+        <a href="{{ url_for('posts.search', type='users') }}"
+           class="btn btn-outline-secondary">
+            Знайти людей
+        </a>
+    </div>
+    <h2 class="mb-4">{{ heading }}</h2>
 
     {% for post in posts %}
-
-        <div class="post-card">
-
-            <img
-                src="{{ url_for('posts.static', filename='img/default.jpg') }}"
-                alt="Зображення поста"
-                class="post-image"
-            >
-
-            <div class="post-body">
-
-                <h3>{{ post.title }}</h3>
-
-                <p>
-                    <strong>Категорія:</strong>
-                    {{ post.category }}
-                </p>
-
-                <!-- Дата -->
-                <p class="text-muted">
-                    {{ post.posted.strftime('%d.%m.%Y %H:%M') }}
-                </p>
-
-                <p>
-                    {{ post.content[:100] }}
-
-                    {% if post.content|length > 100 %}
-                        ...
-                    {% endif %}
-                </p>
-
-                <a
-                    href="/post/{{ post.id }}"
-                    class="btn btn-primary"
-                >
-                    Переглянути
-                </a>
-
-            </div>
-
-        </div>
+        {{ post_card(post) }}
 
     {% else %}
-
         <div class="alert alert-info">
-            Поки що немає постів.
+            Поки що тут немає публікацій.
         </div>
-
     {% endfor %}
-
+    {{ pager(pagination, endpoint) }}
 </div>
-
 {% endblock %}

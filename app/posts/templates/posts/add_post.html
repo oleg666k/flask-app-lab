@@ -2,68 +2,65 @@
 
 {% from "macros/forms.html" import render_field %}
 
-{% block title %}
-    {{ title }}
-{% endblock %}
-
-
-{% block css %}
-
-<link
-    rel="stylesheet"
-    href="{{ url_for('posts.static', filename='css/posts.css') }}"
->
-
-{% endblock %}
-
+{% block title %}{{ title }}{% endblock %}
 
 {% block content %}
 
-<div class="post-form-container">
-
-    <h2 class="mb-4">
-        {{ title }}
-    </h2>
-
-    <form method="POST" novalidate>
+<div class="card p-4 mx-auto"
+     style="max-width: 800px;">
+    <h2 class="mb-4">{{ title }}</h2>
+    <form method="POST"
+          enctype="multipart/form-data"
+          novalidate>
 
         {{ form.hidden_tag() }}
 
         {{ render_field(form.title) }}
 
-        <!-- Текст -->
-        {{ render_field(form.content, rows=6) }}
-
-        <!-- Активність -->
-        {{ render_field(form.enabled) }}
-
-        {{ render_field(form.publish_date) }}
-
-        <!-- Категорія -->
-        {{ render_field(form.category) }}
-         {{ render_field(form.author_id) }} 
-         <!-- Вибір декількох тегів -->
-        {{ render_field(form.tags, size=4) }}
-
-         <p class="text-muted">
-         Утримуйте Ctrl для вибору декількох тегів.
-         </p>
-        <!-- Кнопки -->
-        <div class="d-flex gap-2">
-
-            {{ form.submit(class="btn btn-success") }}
-
-            <a
-                href="/post"
-                class="btn btn-secondary"
-            >
-                Скасувати
-            </a>
+        <div class="alert alert-light border">
+            <strong>Форматування Markdown</strong>
+            <div>**Жирний текст**</div>
+            <div>*Курсив*</div>
+            <div>## Заголовок</div>
+            <div>- Елемент списку</div>
 
         </div>
 
-    </form>
+        {{ render_field(form.content, rows=8) }}
 
+        {{ render_field(form.category) }}
+
+        {{ render_field(form.publish_date) }}
+
+        {{ render_field(form.tags, size=4) }}
+
+        {{ render_field(form.enabled) }}
+
+        {{ render_field(
+
+            form.image,
+            accept=".jpg,.jpeg,.png,.webp"
+        ) }}
+        {% if post and post.image_data %}
+
+            <img class="img-fluid rounded mb-3"
+                 style="max-height: 250px;"
+                 src="{{ url_for(
+                     'posts.post_image',
+                     id=post.id
+                 ) }}"
+                 alt="Поточне зображення">
+
+            {{ render_field(form.remove_image) }}
+
+        {% endif %}
+
+        {{ form.submit(class="btn btn-primary") }}
+        <a href="{{ url_for('posts.list_posts') }}"
+           class="btn btn-secondary">
+            Скасувати
+        </a>
+    </form>
 </div>
 
 {% endblock %}

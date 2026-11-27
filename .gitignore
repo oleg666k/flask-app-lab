@@ -1,15 +1,20 @@
 .venv/
+.venv-*/
+venv/
 
-# кеш python
 __pycache__/
 *.py[cod]
-# Дані локального застосунку
+
 data/*.json
 logs/*.log
 app/products/static/uploads/*
 
-# Тимчасові файли
 .pytest_cache/
+
 .env
-# Локальна база SQLite
+
 instance/
+*.sqlite
+*.sqlite3
+
+.idea/

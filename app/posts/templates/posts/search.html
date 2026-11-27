@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% from "posts/_components.html"
+    import post_card, pager with context %}
+{% block title %}Пошук{% endblock %}
+{% block css %}
+
+<link rel="stylesheet"
+      href="{{ url_for(
+          'posts.static',
+          filename='css/posts.css'
+      ) }}">
+{% endblock %}
+{% block content %}
+
+<div class="social-container">
+    <h1 class="mb-4">Пошук</h1>
+    <form method="GET"
+          action="{{ url_for('posts.search') }}"
+          class="row g-2 mb-4">
+        <div class="col-md-7">
+            <input type="search"
+                   name="q"
+                   value="{{ q }}"
+                   maxlength="150"
+                   class="form-control"
+                   placeholder="Введіть пошуковий запит">
+        </div>
+
+        <div class="col-md-3">
+
+            <select name="type" class="form-select">
+
+                <option value="posts"{% if kind == 'posts' %}selected{% endif %}> Публікації</option>
+                <option value="users"{% if kind == 'users' %}selected{% endif %}>Користувачі</option>
+            </select>
+
+        </div>
+
+        <div class="col-md-2">
+            <button class="btn btn-primary w-100">
+                Знайти
+            </button>
+        </div>
+    </form>
+
+    <p class="text-muted">Знайдено результатів: {{ pagination.total }}</p>
+
+    {% for item in pagination.items %}
+        {% if kind == "users" %}
+
+            <div class="card social-card mb-3">
+                <div class="card-body d-flex align-items-center gap-3">
+                    <div class="social-avatar">
+                        {{ item.username[0]|upper }}
+                    </div>
+                    <div>
+
+                        <h5 class="mb-1">
+                            {{ item.profile.display_name
+                               if item.profile and item.profile.display_name
+                               else item.username }}
+                        </h5>
+
+                        <div class="text-muted">@{{ item.username }} </div>
+
+                        <small>Підписників: {{ item.followers|length }}</small>
+                    </div>
+
+                    <a class="btn btn-outline-primary ms-auto"
+                       href="{{ url_for(
+                           'posts.user_profile',
+                           user_id=item.id
+                       ) }}">
+                        Профіль
+                    </a>
+                </div>
+            </div>
+
+        {% else %}
+            {{ post_card(item) }}
+        {% endif %}
+    {% else %}
+
+        <div class="alert alert-info">
+            Нічого не знайдено.
+        </div>
+
+    {% endfor %}
+    {{ pager(
+        pagination,
+        'posts.search',
+        {'q': q, 'type': kind}
+    ) }}
+</div>
+
+{% endblock %}

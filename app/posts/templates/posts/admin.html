@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Адміністративна панель{% endblock %}
+{% block content %}
+<h1 class="mb-4">Адміністративна панель</h1>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card p-4 bg-primary text-white">
+            <h2>{{ users|length }}</h2>
+            Користувачі
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-4 bg-success text-white">
+            <h2>{{ posts|length }}</h2>
+            Публікації
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card p-4 bg-dark text-white">
+            <h2>{{ comments|length }}</h2>
+            Коментарі
+        </div>
+    </div>
+</div>
+
+<h3>Користувачі</h3>
+<div class="table-responsive mb-5">
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Роль</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for user in users %}
+
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>
+                        <a href="{{ url_for(
+                            'posts.user_profile',
+                            user_id=user.id
+                        ) }}">
+                            {{ user.username }}
+                        </a>
+                    </td>
+
+                    <td>{{ user.email }}</td>
+                    <td>{{ user.role }}</td>
+                    <td>
+                        {% if not user.is_admin %}
+
+                            <form method="POST"
+                                  action="{{ url_for(
+                                      'posts.admin_delete',
+                                      kind='users',
+                                      item_id=user.id
+                                  ) }}"
+                                  onsubmit="return confirm('Видалити користувача та його публікації?')">
+                                {{ action_form.hidden_tag() }}
+                                <button class="btn btn-sm btn-danger">
+                                    Видалити
+                                </button>
+                            </form>
+
+                        {% else %}Захищено {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h3>Публікації</h3>
+<div class="table-responsive mb-5">
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Назва</th>
+                <th>Автор</th>
+                <th>Статус</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+        <tbody>
+
+            {% for post in posts %}
+
+                <tr>
+                    <td>{{ post.id }}</td>
+                    <td>
+                        <a href="{{ url_for(
+                            'posts.detail_post',
+                            id=post.id
+                        ) }}">
+                            {{ post.title }}
+                        </a>
+                    </td>
+
+                    <td>{{ post.user.username }}</td>
+                    <td> {{ 'Активний' if post.is_active else 'Чернетка' }} </td>
+                    <td>
+                        <a class="btn btn-sm btn-warning"
+                           href="{{ url_for(
+                               'posts.update_post',
+                               id=post.id
+                           ) }}">
+                            Редагувати
+                        </a>
+                        <form method="POST"
+                              class="d-inline"
+                              action="{{ url_for(
+                                  'posts.admin_delete',
+                                  kind='posts',
+                                  item_id=post.id
+                              ) }}"
+                              onsubmit="return confirm('Видалити публікацію?')">
+                            {{ action_form.hidden_tag() }}
+                            <button class="btn btn-sm btn-danger">
+                                Видалити
+                            </button>
+
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<h3>Коментарі</h3>
+<div class="table-responsive">
+    <table class="table table-striped align-middle">
+        <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Автор</th>
+                <th>Коментар</th>
+                <th>Публікація</th>
+                <th>Дії</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for comment in comments %}
+                <tr>
+                    <td>{{ comment.id }}</td>
+                    <td>{{ comment.user.username }}</td>
+                    <td>{{ comment.text|truncate(80) }}</td>
+                    <td>{{ comment.post.title }}</td>
+                    <td>
+                        <a class="btn btn-sm btn-warning"
+                           href="{{ url_for(
+                               'posts.edit_comment',
+                               comment_id=comment.id
+                           ) }}">
+                            Редагувати
+                        </a>
+                        <form method="POST"
+                              class="d-inline"
+                              action="{{ url_for(
+                                  'posts.admin_delete',
+                                  kind='comments',
+                                  item_id=comment.id
+                              ) }}"
+                              onsubmit="return confirm('Видалити коментар?')">
+                            {{ action_form.hidden_tag() }}
+                            <button class="btn btn-sm btn-danger">
+                                Видалити
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% endblock %}

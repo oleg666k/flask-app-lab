@@ -1,21 +1,401 @@
-
 {% extends "base.html" %}
 
-{% block title %}Головна сторінка{% endblock %}
+{% block title %}ConnectHub — Social Network{% endblock %}
 
 {% block content %}
-<section class="card">
-    <h2>Вітаємо на сайті!</h2>
-    <p>Це головна сторінка Flask застосунку.</p>
-    <p>У лабораторній роботі 3 використано модульну структуру
-       та Blueprints.</p>
 
-    <a class="button" href="{{ url_for('users.greetings', name='John') }}">
-        Перейти до користувачів
-    </a>
+<style>
+    .ch-home {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
 
-    <a class="button" href="{{ url_for('products.list_products') }}">
-        Переглянути товари
-    </a>
-</section>
+    .ch-hero {
+        background: linear-gradient(135deg, #111827, #312e81, #2563eb);
+        border-radius: 24px;
+        padding: 65px 40px;
+        color: white;
+        text-align: center;
+        margin-bottom: 35px;
+    }
+
+    .ch-hero h1 {
+        font-size: clamp(38px, 6vw, 64px);
+        font-weight: 800;
+        color: white;
+        margin-bottom: 20px;
+    }
+
+    .ch-hero p {
+        color: #dbeafe;
+        font-size: 19px;
+        max-width: 650px;
+        margin: 0 auto 30px;
+    }
+
+    .ch-label {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.15);
+        padding: 8px 18px;
+        border-radius: 30px;
+        margin-bottom: 20px;
+        font-size: 14px;
+    }
+
+    .ch-home .ch-button {
+        display: inline-block;
+        width: auto;
+        padding: 13px 25px;
+        border-radius: 10px;
+        background: #2563eb;
+        color: white;
+        text-decoration: none;
+        font-weight: 600;
+        border: none;
+        transition: 0.2s;
+    }
+
+    .ch-home .ch-button:hover {
+        background: #1d4ed8;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    .ch-home .ch-button-light {
+        background: white;
+        color: #1e40af;
+    }
+
+    .ch-home .ch-button-light:hover {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+
+    .ch-home .ch-button-outline {
+        background: transparent;
+        color: white;
+        border: 1px solid #94a3b8;
+    }
+
+    .ch-section-title {
+        text-align: center;
+        margin: 40px 0 25px;
+    }
+
+    .ch-section-title h2 {
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .ch-section-title p {
+        color: #64748b;
+    }
+
+    .ch-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+    }
+
+    .ch-card {
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.04);
+        transition: 0.25s;
+    }
+
+    .ch-card:hover {
+        transform: translateY(-5px);
+        border-color: #93c5fd;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.1);
+    }
+
+    .ch-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 60px;
+        height: 60px;
+        background: #eff6ff;
+        border-radius: 16px;
+        font-size: 28px;
+        margin-bottom: 20px;
+    }
+
+    .ch-card h3 {
+        font-size: 22px;
+        font-weight: 700;
+        color: #0f172a;
+    }
+
+    .ch-card p {
+        color: #64748b;
+        line-height: 1.6;
+        flex-grow: 1;
+        margin-bottom: 22px;
+    }
+
+    .ch-bottom {
+        background: #e0e7ff;
+        border-radius: 20px;
+        text-align: center;
+        padding: 35px;
+        margin-top: 35px;
+        margin-bottom: 25px;
+    }
+
+    .ch-bottom h2 {
+        color: #312e81;
+        font-weight: 700;
+    }
+
+    .ch-bottom p {
+        color: #475569;
+    }
+
+    @media (max-width: 992px) {
+        .ch-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+
+    @media (max-width: 576px) {
+        .ch-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .ch-hero {
+            padding: 40px 20px;
+        }
+    }
+</style>
+
+<div class="ch-home">
+
+    <!-- Головний банер -->
+    <section class="ch-hero">
+
+        <span class="ch-label">
+            CONNECT • SHARE • DISCOVER
+        </span>
+
+        {% if current_user.is_authenticated %}
+
+            <h1>Привіт, {{ current_user.username }}!</h1>
+
+            <p>
+                Дізнавайся нове, спілкуйся з друзями
+                та ділися своїми думками.
+                Твоя спільнота вже чекає!
+            </p>
+
+            <a class="ch-button ch-button-light"
+               href="{{ url_for('posts.feed') }}">
+                Моя стрічка
+            </a>
+
+            <a class="ch-button ch-button-outline"
+               href="{{ url_for('posts.create_post') }}">
+                + Створити публікацію
+            </a>
+
+        {% else %}
+
+            <h1>ConnectHub</h1>
+
+            <p>
+                Твій простір для спілкування, нових знайомств,
+                цікавих публікацій та обміну ідеями.
+            </p>
+
+            <a class="ch-button ch-button-light"
+               href="{{ url_for('users.register') }}">
+                Приєднатися
+            </a>
+
+            <a class="ch-button ch-button-outline"
+               href="{{ url_for('users.login') }}">
+                Увійти
+            </a>
+
+        {% endif %}
+
+    </section>
+
+    <!-- Можливості соціальної мережі -->
+    <div class="ch-section-title">
+
+        <h2>Відкривай більше можливостей</h2>
+
+        <p>
+            Усе необхідне для спілкування в одному місці.
+        </p>
+
+    </div>
+
+    <div class="ch-grid">
+
+        <!-- Публікації -->
+        <div class="ch-card">
+
+            <div class="ch-icon">📰</div>
+
+            <h3>Публікації</h3>
+
+            <p>
+                Переглядай новини, цікаві історії,
+                фотографії та думки інших користувачів.
+            </p>
+
+            <a class="ch-button"
+               href="{{ url_for('posts.list_posts') }}">
+                Переглянути
+            </a>
+
+        </div>
+
+        <!-- Персональна стрічка -->
+        <div class="ch-card">
+
+            <div class="ch-icon">⚡</div>
+
+            <h3>Твоя стрічка</h3>
+
+            <p>
+                Переглядай публікації людей,
+                на яких ти підписаний.
+            </p>
+
+            <a class="ch-button"
+               href="{{ url_for('posts.feed') }}">
+                Відкрити стрічку
+            </a>
+
+        </div>
+
+        <!-- Користувачі -->
+        <div class="ch-card">
+
+            <div class="ch-icon">👥</div>
+
+            <h3>Спільнота</h3>
+
+            <p>
+                Знаходь нових друзів, переглядай
+                профілі та підписуйся на цікавих людей.
+            </p>
+
+            <a class="ch-button"
+               href="{{ url_for('posts.search', type='users') }}">
+                Знайти людей
+            </a>
+
+        </div>
+
+        <!-- Створення публікацій -->
+        <div class="ch-card">
+
+            <div class="ch-icon">✍️</div>
+
+            <h3>Створюй контент</h3>
+
+            <p>
+                Публікуй власні історії, додавай
+                зображення, категорії та хештеги.
+            </p>
+
+            <a class="ch-button"
+               href="{{ url_for('posts.create_post') }}">
+                Створити пост
+            </a>
+
+        </div>
+
+        <!-- Пошук -->
+        <div class="ch-card">
+
+            <div class="ch-icon">🔍</div>
+
+            <h3>Розумний пошук</h3>
+
+            <p>
+                Знаходь потрібні публікації
+                та користувачів за пошуковим запитом.
+            </p>
+
+            <a class="ch-button"
+               href="{{ url_for('posts.search') }}">
+                Почати пошук
+            </a>
+
+        </div>
+
+        <!-- Профіль -->
+        <div class="ch-card">
+
+            <div class="ch-icon">👤</div>
+
+            <h3>Особистий профіль</h3>
+
+            <p>
+                Розкажи про себе, редагуй свій профіль
+                та керуй підписками.
+            </p>
+
+            {% if current_user.is_authenticated %}
+
+                <a class="ch-button"
+                   href="{{ url_for(
+                       'posts.user_profile',
+                       user_id=current_user.id
+                   ) }}">
+                    Мій профіль
+                </a>
+
+            {% else %}
+
+                <a class="ch-button"
+                   href="{{ url_for('users.login') }}">
+                    Увійти в акаунт
+                </a>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    <section class="ch-bottom">
+
+        <h2>Твоя історія починається тут</h2>
+
+        <p>
+            Спілкуйся. Створюй. Надихай.
+        </p>
+
+        {% if current_user.is_authenticated %}
+
+            <a class="ch-button"
+               href="{{ url_for('posts.create_post') }}">
+                Поділитися думками
+            </a>
+
+        {% else %}
+
+            <a class="ch-button"
+               href="{{ url_for('users.register') }}">
+                Створити акаунт
+            </a>
+
+        {% endif %}
+
+    </section>
+
+</div>
+
 {% endblock %}

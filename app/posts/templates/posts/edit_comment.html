@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "macros/forms.html" import render_field %}
+{% block title %}Редагувати коментар{% endblock %}
+{% block content %}
+
+<div class="card p-4 mx-auto"
+     style="max-width: 650px;">
+
+    <h2 class="mb-4">Редагувати коментар</h2>
+    <form method="POST" novalidate>
+
+        {{ form.hidden_tag() }}
+        {{ render_field(form.text, rows=5) }}
+        {{ form.submit(class="btn btn-primary") }}
+
+        <a class="btn btn-secondary"
+           href="{{ url_for(
+               'posts.detail_post',
+               id=comment.post_id
+           ) }}">
+            Скасувати
+        </a>
+    </form>
+</div>
+
+{% endblock %}
